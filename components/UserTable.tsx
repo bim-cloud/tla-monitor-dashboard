@@ -1,6 +1,7 @@
 "use client";
 
 import type { LiveUser } from "@/lib/types";
+import { normalizeOpenProjects } from "@/lib/types";
 
 function StatusBadge({ user }: { user: LiveUser }) {
   if (!user.is_online) {
@@ -42,53 +43,56 @@ export default function UserTable({ users }: { users: LiveUser[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {users.map(u => (
-              <tr key={`${u.machine_name}|${u.windows_user}`} className="hover:bg-slate-50">
-                <td className="px-4 py-3">
-                  <div className="font-medium text-navy">{u.display_name || u.windows_user}</div>
-                  <div className="text-xs text-muted">
-                    {u.autodesk_email || "—"} · {u.machine_name}
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <StatusBadge user={u} />
-                </td>
-                <td className="px-4 py-3 max-w-xs">
-                  {u.open_projects && u.open_projects.length > 0 ? (
-                    <div className="space-y-0.5">
-                      {u.open_projects.slice(0, 2).map((p, i) => (
-                        <div key={i} className="truncate" title={p.projectName}>
-                          {p.projectName}
-                        </div>
-                      ))}
-                      {u.open_projects.length > 2 && (
-                        <div className="text-xs text-muted">
-                          +{u.open_projects.length - 2} more
-                        </div>
-                      )}
+            {users.map(u => {
+              const openProjects = normalizeOpenProjects(u.open_projects);
+              return (
+                <tr key={`${u.machine_name}|${u.windows_user}`} className="hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <div className="font-medium text-navy">{u.display_name || u.windows_user}</div>
+                    <div className="text-xs text-muted">
+                      {u.autodesk_email || "—"} · {u.machine_name}
                     </div>
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-muted">
-                  {u.revit_version || "—"}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <div className="font-medium text-navy">
-                    {(u.today_total_hours || 0).toFixed(1)}h
-                  </div>
-                  {u.today_overtime_hours > 0 && (
-                    <div className="text-xs text-amber-600">
-                      +{u.today_overtime_hours.toFixed(1)}h OT
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge user={u} />
+                  </td>
+                  <td className="px-4 py-3 max-w-xs">
+                    {openProjects.length > 0 ? (
+                      <div className="space-y-0.5">
+                        {openProjects.slice(0, 2).map((p, i) => (
+                          <div key={i} className="truncate" title={p.projectName}>
+                            {p.projectName}
+                          </div>
+                        ))}
+                        {openProjects.length > 2 && (
+                          <div className="text-xs text-muted">
+                            +{openProjects.length - 2} more
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-muted">{u.current_project || "—"}</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-muted">
+                    {u.revit_version || "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="font-medium text-navy">
+                      {(u.today_total_hours || 0).toFixed(1)}h
                     </div>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-muted">
-                  {timeAgo(u.last_update)}
-                </td>
-              </tr>
-            ))}
+                    {u.today_overtime_hours > 0 && (
+                      <div className="text-xs text-amber-600">
+                        +{u.today_overtime_hours.toFixed(1)}h OT
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-muted">
+                    {timeAgo(u.last_update)}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
