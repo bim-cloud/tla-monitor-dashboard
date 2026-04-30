@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import type { LiveUser } from "@/lib/types";
+import { normalizeOpenProjects } from "@/lib/types";
 import { Briefcase } from "lucide-react";
 
 interface ProjectAgg {
@@ -14,8 +15,10 @@ export default function ProjectGrid({ users }: { users: LiveUser[] }) {
     const map = new Map<string, ProjectAgg>();
     for (const u of users) {
       if (!u.is_online) continue;
-      const list = u.open_projects?.length
-        ? u.open_projects
+
+      const normalized = normalizeOpenProjects(u.open_projects);
+      const list = normalized.length > 0
+        ? normalized
         : u.current_project
           ? [{ projectName: u.current_project, revitVersion: u.revit_version ?? "" }]
           : [];
